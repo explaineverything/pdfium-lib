@@ -29,6 +29,9 @@ def run_task_patch():
     if c.shared_lib_android:
         patch.apply_public_headers("android")
 
+    # freetype symbol hiding (prevent conflicts with Skia's FreeType)
+    patch.apply_freetype_symbol_hiding("android")
+
     # Adjusts the build configuration for Android.
     source_file = os.path.join(
         source_dir,
