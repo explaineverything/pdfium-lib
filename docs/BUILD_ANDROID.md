@@ -5,13 +5,13 @@
 2. Get PDFium:
 ```python3 make.py build-pdfium-android```
 
-3. Patch:
+3. Patch (Promethean notes: if you're updating Pdfium version, this might require updating our patches first, see `modules/patch.py`):
 ```python3 make.py patch-android```
 
-4. PDFium Android dependencies
+4. PDFium Android dependencies (Promethean notes: the file might be `install-build-deps.sh`):
 ```./build/android/pdfium/build/install-build-deps-android.sh```
 
-5. Compile:
+5. Compile (Promethean notes: you may need to **run `ensure_bootstrap` before**; you may limit archs being build by editing `/modules/config.py`):
 ```python3 make.py build-android```
 
 6. Install libraries:
