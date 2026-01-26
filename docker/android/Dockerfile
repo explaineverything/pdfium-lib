@@ -13,7 +13,6 @@ ENV GRADLE_VERSION="8.10"
 ENV GRADLE_HOME="/opt/gradle-8.10"
 
 ENV JAVA_VERSION="17"
-ENV JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64/"
 
 ENV PYTHONIOENCODING="utf8"
 ENV LC_ALL=C.UTF-8
@@ -31,17 +30,22 @@ RUN echo "America/Sao_Paulo" > /etc/timezone
 RUN dpkg-reconfigure -f noninteractive tzdata
 RUN /bin/echo -e "LANG=\"en_US.UTF-8\"" > /etc/default/local
 
-# java
+# java - dynamically find and set JAVA_HOME
+RUN ls -la /usr/lib/jvm/
+RUN JAVA_HOME_DETECTED=$(dirname $(dirname $(readlink -f $(which java)))) && \
+    echo "Detected JAVA_HOME: ${JAVA_HOME_DETECTED}" && \
+    echo "export JAVA_HOME=${JAVA_HOME_DETECTED}" >> /etc/environment
+
+ENV JAVA_HOME=/usr/lib/jvm/java-${JAVA_VERSION}-openjdk-amd64
 ENV PATH=${PATH}:${JAVA_HOME}/bin
-RUN echo ${JAVA_HOME}
 RUN java -version
 
-# gradle
+# gradle - set JAVA_HOME dynamically for this step
 ENV PATH=${PATH}:${GRADLE_HOME}/bin
 RUN wget -q https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip \
     && unzip gradle-${GRADLE_VERSION}-bin.zip -d /opt \
     && rm gradle-${GRADLE_VERSION}-bin.zip
-RUN gradle --version
+RUN export JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java)))) && gradle --version
 
 # google depot tools
 ENV DEPOT_TOOLS_UPDATE=0
