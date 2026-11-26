@@ -168,6 +168,12 @@ def run_task_install():
         command = ["lipo", "-create", files_str, "-o", lib_file_out]
         r.run(" ".join(command), shell=True)
 
+        # Promethean: gn leaves the install name "./libpdfium.dylib" (resolved against the working directory); apps load
+        # it through their rpath. Changing it invalidates the signature, so sign it again (ad hoc, needed on arm64).
+        if c.shared_lib_macos:
+            r.run(" ".join(["install_name_tool", "-id", "@rpath/libpdfium.dylib", lib_file_out]), shell=True)
+            r.run(" ".join(["codesign", "--force", "--sign", "-", lib_file_out]), shell=True)
+
         l.colored("File data...", l.YELLOW)
         command = ["file", lib_file_out]
         r.run(" ".join(command), shell=True)
