@@ -28,6 +28,9 @@ def run_task_patch():
     if c.shared_lib_linux:
         patch.apply_public_headers("linux")
 
+    # freetype symbol hiding (prevent conflicts with Skia's FreeType, as on Android)
+    patch.apply_freetype_symbol_hiding("linux")
+
     l.ok()
 
 
