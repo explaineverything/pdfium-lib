@@ -63,18 +63,7 @@ targets_ios = [
 configurations_android = ["release"]
 shared_lib_android = True
 targets_android = [
-    {
-        "target_os": "android",
-        "target_cpu": "arm",
-        "pdfium_os": "android",
-        "android_cpu": "armeabi-v7a",
-    },
-    {
-        "target_os": "android",
-        "target_cpu": "x86",
-        "pdfium_os": "android",
-        "android_cpu": "x86",
-    },
+    # Promethean: armeabi-v7a and x86 aren't shipped (whiteboard-sdk-android, EEPDR-6812), not built.
     {
         "target_os": "android",
         "target_cpu": "arm64",
