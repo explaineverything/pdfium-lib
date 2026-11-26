@@ -80,6 +80,9 @@ RUN git status
 # system dependencies
 RUN ln -s /usr/bin/python3 /usr/bin/python
 
+# install-build-deps.sh runs apt-get through sudo, which drops DEBIAN_FRONTEND: install keyboard-configuration
+# first, otherwise its debconf question waits for input and blocks the build
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y keyboard-configuration
 RUN apt-get install -o APT::Immediate-Configure=false -f apt \
     && apt-get -f install \
     && dpkg --configure -a \
