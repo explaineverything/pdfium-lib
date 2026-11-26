@@ -117,6 +117,8 @@ def run_task_build():
 def run_task_install():
     l.colored("Installing libraries...", l.YELLOW)
 
+    lib_ext = "dylib" if c.shared_lib_macos else "a"
+
     # Walks every configuration.
     for config in c.configurations_macos:
         f.recreate_dir(os.path.join("build", "macos", config))
@@ -130,8 +132,7 @@ def run_task_install():
                 "pdfium",
                 "out",
                 "{0}-{1}-{2}".format(target["target_os"], target["target_cpu"], config),
-                "obj",
-                "libpdfium.a",
+                "libpdfium.dylib" if c.shared_lib_macos else os.path.join("obj", "libpdfium.a"),
             )
 
             target_lib_path = os.path.join(
@@ -139,7 +140,7 @@ def run_task_install():
                 target["target_os"],
                 config,
                 "lib",
-                "libpdfium_{0}.a".format(target["target_cpu"]),
+                "libpdfium_{0}.{1}".format(target["target_cpu"], lib_ext),
             )
 
             f.copy_file(source_lib_path, target_lib_path)
@@ -158,10 +159,10 @@ def run_task_install():
                 f.replace_in_file(header, '#include "public/', '#include "../')
 
         # Merges the per architecture libraries into a universal one.
-        folder = os.path.join("build", "macos", config, "lib", "*.a")
+        folder = os.path.join("build", "macos", config, "lib", "libpdfium_*." + lib_ext)
         files = glob.glob(folder)
         files_str = " ".join(files)
-        lib_file_out = os.path.join("build", "macos", config, "lib", "libpdfium.a")
+        lib_file_out = os.path.join("build", "macos", config, "lib", "libpdfium." + lib_ext)
 
         l.colored("Merging libraries (lipo)...", l.YELLOW)
         command = ["lipo", "-create", files_str, "-o", lib_file_out]

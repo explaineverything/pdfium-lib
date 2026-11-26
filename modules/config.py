@@ -13,7 +13,8 @@ emsdk_version = "6.0.0"
 
 # Settings for macOS.
 configurations_macos = ["release"]
-shared_lib_macos = False
+# Promethean: shared, eecompressor links lib/macOS/libpdfium.dylib (universal).
+shared_lib_macos = True
 targets_macos = [
     {"target_os": "macos", "target_cpu": "x64", "pdfium_os": "mac"},
     {"target_os": "macos", "target_cpu": "arm64", "pdfium_os": "mac"},
