@@ -32,6 +32,9 @@ def run_task_patch():
     # freetype symbol hiding (prevent conflicts with Skia's FreeType)
     patch.apply_freetype_symbol_hiding("android")
 
+    # export only the functions listed in EE_PDFIUM_EXPORTS (our repo: third_party/core/pdfium/exports.txt)
+    patch.apply_export_list("android")
+
     # Adjusts the build configuration for Android.
     source_file = os.path.join(
         source_dir,

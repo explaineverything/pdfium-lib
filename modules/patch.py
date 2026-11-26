@@ -252,3 +252,60 @@ def apply_freetype_symbol_hiding(target):
         l.bullet("Applied: freetype symbol hiding (p2)", l.GREEN)
     else:
         l.bullet("Skipped: freetype symbol hiding (p2)", l.PURPLE)
+
+
+# -----------------------------------------------------------------------------
+def apply_export_list(target):
+    """
+    Promethean: export only the pdfium functions our code uses (one list for all platforms, kept in our repo:
+    third_party/core/pdfium/exports.txt, passed as EE_PDFIUM_EXPORTS=<path>). Everything else becomes local, so the
+    linker drops the code those functions don't need and pdfium's bundled libraries never clash with Skia's.
+
+    Android and Linux: GNU version script. macOS: -exported_symbols_list (names with a leading underscore).
+    The list file is written again on every run (it may change); BUILD.gn is changed once.
+    """
+    list_path = os.environ.get("EE_PDFIUM_EXPORTS", "")
+
+    if not list_path or not os.path.isfile(list_path):
+        l.e("EE_PDFIUM_EXPORTS must point to third_party/core/pdfium/exports.txt of our repo")
+
+    with open(list_path) as list_file:
+        names = [
+            line.strip()
+            for line in list_file
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+    if not names:
+        l.e("EE_PDFIUM_EXPORTS lists no functions: {0}".format(list_path))
+
+    source_dir = os.path.join("build", target, "pdfium")
+
+    if target == "macos":
+        export_file = "ee_pdfium_exports.txt"
+        content = "".join("_{0}\n".format(name) for name in names)
+        flag = '"-Wl,-exported_symbols_list," + rebase_path("//{0}", root_build_dir)'.format(export_file)
+    else:
+        export_file = "ee_pdfium_exports.lst"
+        content = "{\n  global:\n" + "".join("    {0};\n".format(name) for name in names) + "  local:\n    *;\n};\n"
+        flag = '"-Wl,--version-script=" + rebase_path("//{0}", root_build_dir)'.format(export_file)
+
+    with open(os.path.join(source_dir, export_file), "w") as export_out:
+        export_out.write(content)
+
+    l.bullet("Applied: export list ({0} functions)".format(len(names)), l.GREEN)
+
+    source_file = os.path.join(source_dir, "BUILD.gn")
+    original_content = 'shared_library("pdfium") {\n  output_name = "pdfium"\n'
+
+    if f.file_has_content(source_file, original_content) and not f.file_has_content(source_file, export_file):
+        new_content = (
+            original_content
+            + '  inputs = [ "//{0}" ]\n'.format(export_file)
+            + "  ldflags = [ {0} ]\n".format(flag)
+        )
+        f.replace_in_file(source_file, original_content, new_content)
+        l.bullet("Applied: export list (BUILD.gn)", l.GREEN)
+    else:
+        l.bullet("Skipped: export list (BUILD.gn)", l.PURPLE)
+
