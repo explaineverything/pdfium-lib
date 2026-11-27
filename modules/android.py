@@ -35,6 +35,9 @@ def run_task_patch():
     # export only the functions listed in EE_PDFIUM_EXPORTS (our repo: third_party/core/pdfium/exports.txt)
     patch.apply_export_list("android")
 
+    # libeepdfium.so: Android has its own libpdfium.so (see apply_android_library_name)
+    patch.apply_android_library_name("android")
+
     # Adjusts the build configuration for Android.
     source_file = os.path.join(
         source_dir,
@@ -201,7 +204,7 @@ def run_task_test():
                 "build", "android", config, "lib", target["android_cpu"]
             )
 
-            command = ["file", os.path.join(lib_dir, "libpdfium.cr.so")]
+            command = ["file", os.path.join(lib_dir, "libeepdfium.so")]
             r.run(command)
 
     l.ok()

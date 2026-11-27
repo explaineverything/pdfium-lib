@@ -17,6 +17,8 @@
 6. Install libraries:
 ```python3 make.py install-android```
 
+Promethean notes: the library is `libeepdfium.so` (also its soname), not `libpdfium.so`: Android has its own `/system/lib64/libpdfium.so`, used by system libraries, and a plain executable that loads ours first would make them use ours (see `apply_android_library_name` in `modules/patch.py`).
+
 7. Test:
 ```python3 make.py test-android```
 

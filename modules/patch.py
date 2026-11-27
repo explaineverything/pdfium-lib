@@ -309,3 +309,23 @@ def apply_export_list(target):
     else:
         l.bullet("Skipped: export list (BUILD.gn)", l.PURPLE)
 
+
+# -----------------------------------------------------------------------------
+def apply_android_library_name(target):
+    """
+    Promethean: name the Android library libeepdfium.so (also its soname) instead of libpdfium.so. Android has its own
+    /system/lib64/libpdfium.so (used by libhwui.so); a plain executable that loads ours first (e.g. our tests run with
+    adb from /data/local/tmp) makes the system libraries use ours, which exports only our functions, so linking fails
+    (e.g. FPDFPage_Delete referenced by libhwui.so). Apps are not affected (their libraries load in their own linker
+    namespace), but a distinct name avoids the clash everywhere. Runs after apply_export_list (which matches the
+    original output_name).
+    """
+    source_file = os.path.join("build", target, "pdfium", "BUILD.gn")
+    original_content = 'shared_library("pdfium") {\n  output_name = "pdfium"\n'
+    new_content = 'shared_library("pdfium") {\n  output_name = "eepdfium"\n'
+
+    if f.file_has_content(source_file, original_content):
+        f.replace_in_file(source_file, original_content, new_content)
+        l.bullet("Applied: library name libeepdfium.so", l.GREEN)
+    else:
+        l.bullet("Skipped: library name libeepdfium.so", l.PURPLE)
