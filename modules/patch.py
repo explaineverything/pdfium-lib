@@ -266,8 +266,14 @@ def apply_export_list(target):
     """
     list_path = os.environ.get("EE_PDFIUM_EXPORTS", "")
 
-    if not list_path or not os.path.isfile(list_path):
-        l.e("EE_PDFIUM_EXPORTS must point to third_party/core/pdfium/exports.txt of our repo")
+    # Without the variable (e.g. this fork's GitHub workflows) the library exports pdfium's whole API, as upstream.
+    # Our builds set it; the update steps in our repo's pdfium README check for "Applied: export list".
+    if not list_path:
+        l.bullet("Skipped: export list (EE_PDFIUM_EXPORTS not set, exporting the whole API)", l.PURPLE)
+        return
+
+    if not os.path.isfile(list_path):
+        l.e("EE_PDFIUM_EXPORTS must point to third_party/core/pdfium/exports.txt of our repo: {0}".format(list_path))
 
     with open(list_path) as list_file:
         names = [
